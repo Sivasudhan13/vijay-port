@@ -19,14 +19,14 @@ $('.tubes').innerHTML = TUBES.map(([n], i) => `<button type="button" aria-label=
 /* ---- can this browser paint? ---------------------------------------- */
 let ok = false; try { ok = !qs.has('flat') && Paint.init($('#paint')) && Brushes.init($('#brushes')); } catch (e) { console.error(e); }
 if (!ok) {
-  root.classList.add('flat'); $$('.piece').forEach(p => $('.shot', p).style.backgroundImage = `url(media/${p.dataset.id}.jpg)`); $('.portrait').style.backgroundImage = `url(${PICTURES.vijay.paint})`;
+  root.classList.add('flat'); $$('.piece, .spot-frame').forEach(p => { const s = $('.shot', p) || p; s.style.backgroundImage = `url(media/${p.dataset.id}.jpg)`; }); $('.portrait').style.backgroundImage = `url(${PICTURES.vijay.paint})`;
   return;
 }
 root.classList.add('painting');
 Crew.state.still = matchMedia('(prefers-reduced-motion: reduce)').matches && !qs.has('motion');
 if (qs.has('clean')) document.body.classList.add('clean');
 if (qs.has('speed')) Crew.state.speed = Math.max(.25, Math.min(6, +qs.get('speed') || 1));
-await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'VIJAY'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('vijay', 'paint'), Paint.decode('vijay', 'pencil'), Paint.decode('front', 'pencil'), Paint.decode('emblem', 'paint'), Paint.decode('tvkflag', 'paint'), Paint.decode('tvkflag', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
+await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'VIJAY'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('vijay', 'paint'), Paint.decode('vijay', 'pencil'), Paint.decode('front', 'pencil'), Paint.decode('emblem', 'paint'), Paint.decode('tvkflag', 'paint'), Paint.decode('tvkflag', 'pencil'), Paint.decode('launch', 'paint'), Paint.decode('launch', 'pencil'), Paint.decode('rampwalk', 'paint'), Paint.decode('rampwalk', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
 
 /* ---- helpers for writing jobs --------------------------------------- */
 const finished = new Set(); let pages = {};
@@ -178,6 +178,25 @@ function play() {
   $$('.tubes button', el).forEach((b, i) => { const r = at(pg, b), cx = r.x + r.w / 2, cy = r.y + r.h / 2, q = r.w / 62, p = []; for (let k = 0; k < 34; k++) p.push([cx + Math.cos(k * .42) * k * .52 * q, cy + Math.sin(k * .42) * k * .52 * q]); job(pg, `tube${i}`, r.y, r.y + r.h, { x: r.x + pg.x, order: 2, needs: all, steps: [S.stroke(pg, p, { width: 23 * q, c: TUBES[i].slice(1), body: 2.1, dry: 0, rag: .16 }, 420)] }); });
   easel = { pg, ...f };
 }
+function spotlight(id, darkBg) {
+  const el = $('#' + id), pg = pages[id] = new Paint.Painting(el, C.canvas), hs = $$('.paint', el);
+  const wet = darkBg ? flood(pg, [C.red, '#F0452A', '#9E0A14'], { toEdge: true }) : null;
+  const needs = wet ? wet(at(pg, el).y + 200) : [];
+  headings(pg, hs.map(h => ({ el: h, colors: darkBg ? [C.white, '#FFFFFF', '#FFE489'] : [C.red, C.redLight, C.redDeep], needs: wet ? wet(at(pg, h).y + at(pg, h).h) : [], rule: darkBg ? '#FFB3A7' : undefined })));
+  washes(pg, $$('.wash', el), darkBg ? C.yellow : C.red, { needs, tag: id + '-w' });
+  const frame = $('.spot-frame', el), card = $('.spot-card', el), b = at(pg, card);
+  const fine = picture(pg, id, frame, card, wet ? wet(b.y + b.h * .6) : []);
+  const last = fine[fine.length - 1], prevDone = last.onDone;
+  last.onDone = () => { prevDone(); checkSpotVideo(frame); };
+}
+function checkSpotVideo(frame) {
+  if (!frame || Crew.state.still) return;
+  const v = $('video', frame), id = frame.dataset.id;
+  const done = Crew.tasks.filter(t => t.key.startsWith(id + '-')).every(t => t.done);
+  const r = frame.getBoundingClientRect(), inView = r.top < innerHeight * .92 && r.bottom > innerHeight * .08;
+  if (done && inView) { v.play().then(() => frame.classList.add('playing')).catch(() => {}); }
+  else if (!inView) { frame.classList.remove('playing'); v.pause(); }
+}
 function hello() {
   const el = $('#hello'), pg = pages.hello = new Paint.Painting(el, C.yellow), plan = sunsetPlan(pg.w, pg.h), keep = [...$$('.paint', el), ...$$('.wash', el)].map(e => at(pg, e)), size = n => Math.ceil(n / (innerWidth < 760 ? 14 : 11));
   const lay = (name, list, n, speed, needs) => split(list, n).map((p, i) => { const ys = p.map(q => q.pts[0][1]); return job(pg, `sunset-${name}${i}`, Math.min(...ys), Math.max(...ys) + 20, { needs, order: 0, x: pg.x + p[0].pts[0][0], swarm: true, steps: p.map(q => S.stroke(pg, q.pts, q.o, speed)) }); });
@@ -193,7 +212,7 @@ function hello() {
 let width = 0;
 function build() {
   width = root.clientWidth; Paint.clear(); Crew.reset(); easel = null; Paint.resize(); Brushes.resize();
-  hero(); work(); story(); politics(); play(); hello();
+  hero(); work(); story(); politics(); play(); spotlight('launch', true); spotlight('rampwalk', false); hello();
   Crew.hire('wide', 1); Crew.hire('pencil', 3); Crew.hire('brush', SITE.brushes - 1); swarmed = false;
   Crew.tasks.filter(t => t.redo).forEach(t => Crew.instant(t)); count();
 }
@@ -205,7 +224,7 @@ $('#paint').addEventListener('webglcontextlost', e => e.preventDefault());
 $('#paint').addEventListener('webglcontextrestored', () => { Paint.setup(); build(); });
 
 function again() {
-  finished.clear(); if (flagStage) flagStage.classList.remove('waving'); $$('.washed').forEach(e => { e.classList.remove('washed'); e.classList.add('wash'); e.style.removeProperty('--w'); });
+  finished.clear(); if (flagStage) flagStage.classList.remove('waving'); $$('.spot-frame').forEach(f => { f.classList.remove('playing'); const v = $('video', f); if (v) { v.pause(); v.currentTime = 0; } }); $$('.washed').forEach(e => { e.classList.remove('washed'); e.classList.add('wash'); e.style.removeProperty('--w'); });
   $$('.wash').forEach(e => e.style.removeProperty('--w')); root.classList.add('touring'); scrollTo(0, 0); build(); requestAnimationFrame(() => root.classList.remove('touring'));
 }
 
@@ -248,6 +267,12 @@ $$('.piece').forEach(p => {
   const on = () => { if (done() && !Crew.state.still) v.play().then(() => p.classList.add('playing')).catch(() => {}); }, off = () => { p.classList.remove('playing'); setTimeout(() => p.classList.contains('playing') || v.pause(), 600); };
   p.addEventListener('pointerenter', e => e.pointerType === 'mouse' && on()); p.addEventListener('pointerleave', off); p.addEventListener('focus', on); p.addEventListener('blur', off);
 });
+
+/* ---- autoplay spotlight videos when scrolled into view ------------------ */
+const spotObs = new IntersectionObserver(entries => {
+  entries.forEach(e => checkSpotVideo(e.target));
+}, { threshold: [0, 0.15, 0.5] });
+$$('.spot-frame').forEach(f => spotObs.observe(f));
 
 /* ---- controls --------------------------------------------------------- */
 const SPEEDS = [1, 2, .5]; let tour = qs.has('tour');

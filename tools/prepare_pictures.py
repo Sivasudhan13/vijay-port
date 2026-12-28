@@ -102,7 +102,7 @@ add("vijay", p, l)
 add("front", None, l)
 ep, el_line = portrait("tvk-emblem.png", 900, 3)
 add("emblem", ep, el_line)
-for n in ["ghilli", "thuppakki", "mersal", "leo", "tvkflag"]:
+for n in ["ghilli", "thuppakki", "mersal", "leo", "tvkflag", "launch", "rampwalk"]:
     im = np.asarray(Image.open(MEDIA / f"{n}.jpg").convert("RGB").resize((1120, 700), Image.LANCZOS))
     add(n, oil(im, 2), pencil(im, sigma=1.0, tone=.12))
 
