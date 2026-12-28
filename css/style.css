@@ -86,8 +86,8 @@ h2 .paint + .paint { margin-top: -.04em; }
 .pol-grid { margin-top: clamp(36px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
 .pol-copy { display: grid; gap: 28px; }
 .pol-list { display: grid; gap: 22px; }
-.pol-list li { border-left: 4px solid #9E111E; padding-left: 18px; }
-.pol-list b { display: block; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #9E111E; margin-bottom: 2px; }
+.pol-list li { border-left: 4px solid #D6121C; padding-left: 18px; }
+.pol-list b { display: block; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #D6121C; margin-bottom: 2px; }
 .pol-list h3 { font-size: clamp(19px, 1.6vw, 24px); line-height: 1.24; letter-spacing: -.012em; }
 .pol-list p { color: var(--soft); margin-top: 4px; font-size: 16.5px; line-height: 1.45; max-width: 46ch; }
 .flag-stage { position: relative; display: flex; align-items: flex-start; padding-left: 18px; min-height: clamp(260px, 34vw, 440px); }

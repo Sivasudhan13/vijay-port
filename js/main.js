@@ -26,7 +26,7 @@ root.classList.add('painting');
 Crew.state.still = matchMedia('(prefers-reduced-motion: reduce)').matches && !qs.has('motion');
 if (qs.has('clean')) document.body.classList.add('clean');
 if (qs.has('speed')) Crew.state.speed = Math.max(.25, Math.min(6, +qs.get('speed') || 1));
-await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'VIJAY'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('vijay', 'paint'), Paint.decode('vijay', 'pencil'), Paint.decode('front', 'pencil'), Paint.decode('tvkflag', 'paint'), Paint.decode('tvkflag', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
+await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'VIJAY'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('vijay', 'paint'), Paint.decode('vijay', 'pencil'), Paint.decode('front', 'pencil'), Paint.decode('emblem', 'paint'), Paint.decode('tvkflag', 'paint'), Paint.decode('tvkflag', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
 
 /* ---- helpers for writing jobs --------------------------------------- */
 const finished = new Set(); let pages = {};
@@ -103,10 +103,13 @@ function hero() {
   const beams = split(rays, 3).map((p, i) => job(pg, `rays${i}`, s.y, s.y + s.h, { x: cx, needs: [sun], order: 2, steps: p.map((q, j) => S.stroke(pg, q, { width: R * .072, c: j % 3 ? [C.yellow, C.yellowLight, C.orange] : [C.orange, C.yellow, C.redLight], body: 1.5, dry: .3, rag: .3 }, 900)) }));
   const [ra, vi] = $$('.paint', el), blue = [C.blue, C.blueLight, C.blueDeep];
   const letters = headings(pg, [{ el: ra, colors: blue, order: 0, needs: i => i ? [sun] : [] }, { el: vi, colors: blue, order: 0, needs: i => i ? [] : [sun] }]);
+  // red elephants & party emblem painted onto the yellow sun behind Vijay
+  const sRect = [s.x, s.y, s.w, s.h];
+  const emblem = split(scrub(s, .25, 58, .56), 3).map((p, i) => job(pg, `sun-emblem${i}`, s.y, s.y + s.h, { x: s.x, order: 0, needs: [sun], steps: p.map(q => S.stroke(pg, q, { mode: 1, src: ['emblem', 'paint'], rect: sRect, lod: .2, width: 58, clip: sRect, body: .5, dry: .05, rag: .12, c: ['#D6121C'] }, 3400)) }));
   // the portrait sits on top of both
   const b = at(pg, $('.portrait')), rect = [b.x, b.y, b.w, b.h], fade = [b.y + b.h * .70, b.y + b.h * .99], clip = [b.x - 20, b.y - 20, b.w - 40, b.h + 40], y0 = b.y, y1 = b.y + b.h;
   const base = { src: ['vijay', 'paint'], rect, mode: 1, clip, clipRag: 44 }, P = (key, paths, o, speed, needs, order = 1, n = 3) => split(paths, n).map((p, i) => job(pg, key + i, y0, y1, { x: b.x, needs, order, kind: o.mode === 2 ? 'pencil' : 'brush', steps: p.map(q => S.stroke(pg, q, { ...base, ...o }, speed)) }));
-  const line = P('p-line', scrub(b, .55, 120, .6), { mode: 2, src: ['vijay', 'pencil'], width: 150, c: ['#22222A'], alpha: .92, fade }, 9000, [sun, ...beams, letters[1], letters[2]], 0, 3);
+  const line = P('p-line', scrub(b, .55, 120, .6), { mode: 2, src: ['vijay', 'pencil'], width: 150, c: ['#22222A'], alpha: .92, fade }, 9000, [sun, ...beams, ...emblem, letters[1], letters[2]], 0, 3);
   const block = P('p-block', scrub(b, -.7, 96, .55), { width: 96, lod: 5, body: 1.1, dry: .22, rag: .22, fade, c: ['#8A5236'] }, 5200, line, 0, 5);
   const form = P('p-form', scrub(b, .35, 50, .56), { width: 50, lod: 2.4, body: .8, dry: .22, rag: .18, fade: [fade[0] - b.h * .03, fade[1] - b.h * .06], c: ['#B0714A'] }, 4700, block, 0, 6);
   P('p-fine', scrub({ ...b, h: b.h * .9 }, -.5, 34, .54), { width: 34, lod: 0, body: .24, dry: 0, rag: .1, fade: [fade[0] - b.h * .05, fade[1] - b.h * .09], c: ['#C98A5E'] }, 4800, form, 0, 9);
@@ -139,15 +142,15 @@ function story() {
 let flagImg = null, flagStage = null, flagCv = null;
 function politics() {
   const el = $('#politics'), pg = pages.politics = new Paint.Painting(el, C.canvas), hs = $$('.paint', el);
-  headings(pg, hs.map(h => ({ el: h, colors: ['#9E111E', C.red, '#6E0A14'] })));
-  washes(pg, $$('.wash', el), '#9E111E', { order: 2 });
+  headings(pg, hs.map(h => ({ el: h, colors: ['#D6121C', C.red, '#9E0A14'] })));
+  washes(pg, $$('.wash', el), '#D6121C', { order: 2 });
   const pole = at(pg, $('.flag-pole', el)), box = $('.flag-box', el), b = at(pg, box), rect = [b.x, b.y, b.w, b.h];
   const stick = job(pg, 'tvk-pole', pole.y, pole.y + pole.h, {
     x: pg.x + pole.x, order: 1,
     steps: [S.stroke(pg, [[pole.x + pole.w * .5, pole.y + pole.h], [pole.x + pole.w * .5, pole.y]], { width: pole.w * 1.15, c: ['#3B2314', '#5D3A1A', '#D4AF37'], body: 1.4, dry: .05, rag: .1 }, 1600)]
   });
   const sketch = split(scrub(b, .4, 90, .62), 2).map((p, i) => job(pg, `tvkflag-pencil${i}`, b.y, b.y + b.h, { x: pg.x + b.x, order: 1, kind: 'pencil', needs: [stick], steps: p.map(q => S.stroke(pg, q, { mode: 2, src: ['tvkflag', 'pencil'], rect, width: 110, c: [C.graphite], alpha: .85, clip: rect }, 3200)) }));
-  const rough = split(scrub(b, -.35, 56, .6), 3).map((p, i) => job(pg, `tvkflag-rough${i}`, b.y, b.y + b.h, { x: pg.x + b.x, order: 1, needs: sketch, steps: p.map(q => S.stroke(pg, q, { mode: 1, src: ['tvkflag', 'paint'], rect, lod: 4, width: 56, clip: rect, clipRag: 6, body: 1.1, dry: .2, rag: .15, c: ['#9E111E'] }, 3000)) }));
+  const rough = split(scrub(b, -.35, 56, .6), 3).map((p, i) => job(pg, `tvkflag-rough${i}`, b.y, b.y + b.h, { x: pg.x + b.x, order: 1, needs: sketch, steps: p.map(q => S.stroke(pg, q, { mode: 1, src: ['tvkflag', 'paint'], rect, lod: 4, width: 56, clip: rect, clipRag: 6, body: 1.1, dry: .2, rag: .15, c: ['#D6121C'] }, 3000)) }));
   const fine = split(scrub(b, .12, 34, .55, .03), 3).map((p, i) => job(pg, `tvkflag-fine${i}`, b.y, b.y + b.h, { x: pg.x + b.x, order: 1, needs: rough, steps: p.map(q => S.stroke(pg, q, { mode: 1, src: ['tvkflag', 'paint'], rect, lod: .2, width: 34, clip: rect, clipRag: 6, body: .35, dry: 0, rag: .1, c: ['#FFC20E'] }, 3400)) }));
   flagStage = $('.flag-stage', el); flagCv = $('.flag-wave', el);
   const lastFine = fine[fine.length - 1], prevDone = lastFine.onDone;
