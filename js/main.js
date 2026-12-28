@@ -401,7 +401,7 @@ if (bgm) {
 $('#pause').onclick = pause; $('#speed').onclick = speed; $('#music').onclick = toggleMusic; $('#sound').onclick = sound; $('#again').onclick = again;
 const shareBtn = $('#share');
 if (shareBtn) shareBtn.onclick = async () => {
-  const data = { title: 'CM Thalapathy Vijay, painted live', text: 'A live-painted tribute to CM Thalapathy Vijay — iconic films, TVK flag, and interactive canvas.', url: location.href };
+  const data = { title: 'CM Thalapathy Vijay', text: 'Developed by Inmy Solution', url: location.href };
   if (navigator.share) { try { await navigator.share(data); return; } catch {} }
   try { await navigator.clipboard.writeText(location.href); shareBtn.textContent = 'Link copied!'; setTimeout(() => shareBtn.textContent = 'Share this page', 2000); } catch {}
 };
