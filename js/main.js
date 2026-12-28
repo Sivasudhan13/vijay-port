@@ -290,6 +290,12 @@ if (bgm) {
   bgm.addEventListener('play', syncMusic); bgm.addEventListener('pause', syncMusic);
 }
 $('#pause').onclick = pause; $('#speed').onclick = speed; $('#music').onclick = toggleMusic; $('#sound').onclick = sound; $('#again').onclick = again;
+const shareBtn = $('#share');
+if (shareBtn) shareBtn.onclick = async () => {
+  const data = { title: 'CM Thalapathy Vijay, painted live', text: 'A live-painted tribute to CM Thalapathy Vijay — iconic films, TVK flag, and interactive canvas.', url: location.href };
+  if (navigator.share) { try { await navigator.share(data); return; } catch {} }
+  try { await navigator.clipboard.writeText(location.href); shareBtn.textContent = 'Link copied!'; setTimeout(() => shareBtn.textContent = 'Share this page', 2000); } catch {}
+};
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return; const k = e.key.toLowerCase();
   if (k === ' ' && e.target === document.body) { e.preventDefault(); pause(); } else if (k === 's') speed(); else if (k === 'm') sound(); else if (k === 'r') again(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 't') tour = !tour; else if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen();
