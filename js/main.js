@@ -388,14 +388,21 @@ const SPEEDS = [1, 2, .5]; let tour = qs.has('tour');
 const pause = () => { Crew.state.paused = !Crew.state.paused; $('#pause').textContent = Crew.state.paused ? 'Resume' : 'Pause'; };
 const speed = () => { Crew.state.speed = SPEEDS[(SPEEDS.indexOf(Crew.state.speed) + 1) % 3]; $('#speed').textContent = `${Crew.state.speed}×`.replace('0.5', '½'); };
 const sound = () => { const on = Sound.toggle(); $('#sound').textContent = on ? 'Sound on' : 'Sound off'; $('#sound').setAttribute('aria-pressed', on); };
-const bgm = $('#bgm'), musicBtn = $('#music'); let musicWanted = true;
-const syncMusic = () => { const on = bgm && !bgm.paused; musicBtn.textContent = on ? 'Music on' : 'Music off'; musicBtn.setAttribute('aria-pressed', on); };
-const startMusic = () => { if (bgm && musicWanted && bgm.paused) bgm.play().then(syncMusic).catch(() => {}); };
-const toggleMusic = () => { if (!bgm) return; if (bgm.paused) { musicWanted = true; bgm.play().then(syncMusic).catch(() => {}); } else { musicWanted = false; bgm.pause(); syncMusic(); } };
+const bgm = $('#bgm'), musicBtn = $('#music'), gate = $('#audio-gate'), allowBtn = $('#allow-audio'), skipBtn = $('#skip-audio'); let musicWanted = true;
+const syncMusic = () => { const on = bgm && !bgm.paused && !bgm.muted; musicBtn.textContent = on ? 'Music on' : 'Music off'; musicBtn.setAttribute('aria-pressed', on); if (on && gate) gate.hidden = true; };
+const unlockAudio = () => {
+  if (!bgm) return;
+  musicWanted = true; bgm.muted = false; bgm.volume = 0.75;
+  bgm.play().then(syncMusic).catch(() => { if (gate && musicWanted) gate.hidden = false; });
+};
+const startMusic = () => { if (bgm && musicWanted && (bgm.paused || bgm.muted)) unlockAudio(); };
+const toggleMusic = () => { if (!bgm) return; if (bgm.paused || bgm.muted) { unlockAudio(); } else { musicWanted = false; bgm.pause(); syncMusic(); } };
 if (bgm) {
-  bgm.volume = 0.7;
-  startMusic();
+  bgm.muted = false; bgm.volume = 0.75;
+  bgm.play().then(syncMusic).catch(() => { if (gate) gate.hidden = false; });
   for (const ev of ['pointerdown', 'keydown', 'touchstart', 'click']) addEventListener(ev, startMusic, { passive: true });
+  if (allowBtn) allowBtn.addEventListener('click', e => { e.stopPropagation(); unlockAudio(); if (gate) gate.hidden = true; });
+  if (skipBtn) skipBtn.addEventListener('click', e => { e.stopPropagation(); musicWanted = false; bgm.pause(); syncMusic(); if (gate) gate.hidden = true; });
   bgm.addEventListener('play', syncMusic); bgm.addEventListener('pause', syncMusic);
 }
 $('#pause').onclick = pause; $('#speed').onclick = speed; $('#music').onclick = toggleMusic; $('#sound').onclick = sound; $('#again').onclick = again;

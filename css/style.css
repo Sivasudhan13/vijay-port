@@ -143,6 +143,12 @@ h2 .paint + .paint { margin-top: -.04em; }
 
 .tray { position: fixed; right: 18px; bottom: 16px; z-index: 7; display: flex; align-items: center; gap: 2px; background: #fff; color: var(--ink); border-radius: 12px; padding: 5px; font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgba(16, 20, 80, .2), 0 10px 26px rgba(16, 20, 80, .16); }
 .tray button:not(#pause) { max-width: 0; padding-inline: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .3s, padding .3s, opacity .2s; } .tray:hover button, .tray:focus-within button { max-width: 120px; padding-inline: 10px; opacity: 1; }
+.audio-gate { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 12; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; width: min(92vw, 520px); background: #15161F; color: #fff; padding: 14px 18px; border-radius: 14px; border: 2px solid #FFC20E; box-shadow: 0 14px 38px rgba(0, 0, 0, .35); }
+.audio-gate[hidden] { display: none; }
+.audio-gate p { font-size: 14.5px; font-weight: 500; line-height: 1.35; flex: 1 1 220px; }
+.audio-gate-acts { display: flex; align-items: center; gap: 14px; }
+.audio-gate .button { padding: 11px 18px; font-size: 15px; background: #D6121C; }
+.audio-gate .link { font-size: 14px; color: #FFD20A; }
 .tray-count { padding: 0 10px; font-weight: 500; font-variant-numeric: tabular-nums; } .tray button { border: 0; background: none; cursor: pointer; padding: 9px 10px; border-radius: 8px; line-height: 1; } .tray button:hover { background: #E9EBF8; }
 .clean .tray { display: none; } .clean, .clean * { cursor: none !important; }
 
