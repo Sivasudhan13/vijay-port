@@ -202,12 +202,15 @@ function voteSection() {
   headings(pg, hs.map(h => ({ el: h, colors: [C.red, C.redLight, C.redDeep] })));
   washes(pg, $$('.wash', el), C.red, { order: 1 });
 }
-let voteOrder = null, voteCount = +(localStorage.getItem('vijay_votes_40k') || 0);
+let voteOrder = null, voteCount = +(localStorage.getItem('vijay_votes_40k') || 0), paintedCount = 0;
 const VOTE_COLS = 200, VOTE_ROWS = 200, VOTE_TOTAL = VOTE_COLS * VOTE_ROWS;
+const VOTE_API = 'https://abacus.jasoncameron.dev';
+const VOTE_NS = 'cm-vijay-anna.vercel.app', VOTE_KEY = 'vijay-40k-votes';
 function initVoteMosaic() {
   const cv = $('#vote-mosaic'), btn = $('#vote-btn'), countEl = $('#vote-count'), fillEl = $('#vote-fill'), hintEl = $('#vote-hint'), pingEl = $('#vote-ping');
   if (!cv || !btn) return;
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, cw = W / VOTE_COLS, ch = H / VOTE_ROWS;
+  let hasVoted = localStorage.getItem('vijay_voted_v1') === '1', busy = false;
   const img = new Image();
   img.onload = () => {
     const tmp = document.createElement('canvas'); tmp.width = VOTE_COLS; tmp.height = VOTE_ROWS;
@@ -248,28 +251,57 @@ function initVoteMosaic() {
       ctx.fillText('VIJAY', x + cw * 0.5, y + ch * 0.5);
     };
 
-    const clamped = Math.min(VOTE_TOTAL, Math.max(0, voteCount));
-    for (let k = 0; k < clamped; k++) paintCell(k);
-    const syncUI = () => {
+    const applyTotal = (n, popLast = false) => {
+      const target = Math.min(VOTE_TOTAL, Math.max(0, n | 0));
+      voteCount = target;
+      localStorage.setItem('vijay_votes_40k', target);
+      while (paintedCount < target) { paintCell(paintedCount); paintedCount++; }
       countEl.textContent = voteCount.toLocaleString();
       fillEl.style.width = `${(voteCount / VOTE_TOTAL) * 100}%`;
-      if (voteCount >= VOTE_TOTAL) { btn.textContent = '40,000 REVEALED!'; hintEl.textContent = 'All 40,000 VIJAY segments revealed!'; }
-    };
-    syncUI();
-
-    btn.addEventListener('click', () => {
-      if (!voteOrder || voteCount >= VOTE_TOTAL) return;
-      const cell = voteOrder[voteCount];
-      paintCell(voteCount);
-      voteCount++;
-      localStorage.setItem('vijay_votes_40k', voteCount);
-      syncUI();
-      if (pingEl && cell) {
-        pingEl.style.left = `${(cell.c + 0.5) / VOTE_COLS * 100}%`;
-        pingEl.style.top = `${(cell.r + 0.5) / VOTE_ROWS * 100}%`;
-        pingEl.classList.remove('pop'); void pingEl.offsetWidth; pingEl.classList.add('pop');
+      if (popLast && target > 0 && pingEl) {
+        const cell = voteOrder[target - 1];
+        if (cell) {
+          pingEl.style.left = `${(cell.c + 0.5) / VOTE_COLS * 100}%`;
+          pingEl.style.top = `${(cell.r + 0.5) / VOTE_ROWS * 100}%`;
+          pingEl.classList.remove('pop'); void pingEl.offsetWidth; pingEl.classList.add('pop');
+        }
       }
-      hintEl.textContent = `Vote #${voteCount.toLocaleString()} coloured VIJAY (${cell.c}, ${cell.r})`;
+      if (voteCount >= VOTE_TOTAL) {
+        btn.disabled = true; btn.textContent = '40,000 REVEALED!';
+        hintEl.textContent = 'All 40,000 VIJAY segments revealed!';
+      } else if (hasVoted) {
+        btn.disabled = true; btn.textContent = 'Voted ✓';
+        hintEl.textContent = '1 vote per person — your VIJAY vote is recorded!';
+      }
+    };
+
+    applyTotal(voteCount, false);
+
+    const fetchGlobal = async () => {
+      try {
+        const r = await fetch(`${VOTE_API}/get/${VOTE_NS}/${VOTE_KEY}`, { cache: 'no-store' });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (typeof d.value === 'number') applyTotal(d.value, false);
+      } catch {}
+    };
+    fetchGlobal();
+    setInterval(fetchGlobal, 15000);
+
+    btn.addEventListener('click', async () => {
+      if (!voteOrder || hasVoted || busy || voteCount >= VOTE_TOTAL) return;
+      busy = true; btn.disabled = true; btn.textContent = 'Voting...';
+      try {
+        const r = await fetch(`${VOTE_API}/hit/${VOTE_NS}/${VOTE_KEY}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error('Vote failed');
+        const d = await r.json();
+        hasVoted = true;
+        localStorage.setItem('vijay_voted_v1', '1');
+        applyTotal(typeof d.value === 'number' ? d.value : voteCount + 1, true);
+      } catch {
+        btn.disabled = false; btn.textContent = 'VOTE';
+        hintEl.textContent = 'Network issue — please tap VOTE again.';
+      } finally { busy = false; }
     });
   };
   img.src = PICTURES.vijay.paint;

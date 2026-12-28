@@ -30,6 +30,7 @@ section { position: relative; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .button { display: inline-block; border: 0; cursor: pointer; background: var(--blue); color: #fff; font-weight: 600; font-size: 17px; line-height: 1; padding: 17px 24px; border-radius: 10px; text-decoration: none; transition: background .2s, transform .2s; }
 .button:hover { background: #9E0A14; } .button:active { transform: scale(.97); }
+.button:disabled { background: #4B4D5C; cursor: default; transform: none; opacity: .88; }
 .button.sunny { background: var(--yellow); color: var(--ink); } .button.sunny:hover { background: #FFDE45; }
 .link { background: none; border: 0; cursor: pointer; font-weight: 600; font-size: 17px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .link:hover { text-decoration-thickness: 4px; }
