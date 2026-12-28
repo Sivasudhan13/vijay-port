@@ -43,10 +43,10 @@ section { position: relative; }
 .bar.moved { color: var(--ink); } .bar.moved .name, .bar.moved nav { background: #fff; box-shadow: 0 1px 2px rgba(16, 20, 80, .2), 0 10px 26px rgba(16, 20, 80, .16); }
 
 /* hero */
-.hero { height: max(100svh, 620px); overflow: hidden; --cap: min(26vw, 43svh); }
+.hero { height: max(100svh, 620px); overflow: hidden; --cap: min(21vw, 37svh); }
 .hero h1 { position: absolute; inset: 20svh var(--edge) auto; display: flex; justify-content: space-between; font-size: var(--cap); font-weight: 400; letter-spacing: -.01em; }
 .sun { position: absolute; left: 50%; top: 41svh; width: min(39vw, 64svh); aspect-ratio: 1; transform: translate(-50%, -50%); }
-.portrait { position: absolute; width: min(43.5vw, 74svh); aspect-ratio: 1200 / 1102; left: 50%; top: 19svh; transform: translateX(-33%); }
+.portrait { position: absolute; width: min(37vw, 66svh); aspect-ratio: 367 / 415; left: 50%; top: 19svh; transform: translateX(-48%); }
 .hero-left { position: absolute; left: var(--edge); top: 66svh; width: min(31vw, 460px); display: grid; gap: 26px; }
 .hero-right { position: absolute; right: var(--edge); top: 66svh; width: min(17vw, 256px); display: grid; gap: 12px; font-size: 16px; line-height: 1.45; color: var(--ink); }
 .hero-right p, .cap p, .tale p { text-wrap: pretty; }
@@ -87,7 +87,7 @@ h2 .paint + .paint { margin-top: -.04em; }
 .tubes { display: flex; flex-wrap: wrap; gap: 12px; } .tubes button { width: 62px; height: 62px; border-radius: 50%; border: 0; background: none; cursor: pointer; position: relative; }
 .tubes button::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 3px solid transparent; transition: border-color .15s; } .tubes button[aria-pressed=true]::after { border-color: var(--ink); }
 .play-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 26px; margin-top: 28px; padding: 6px; margin-left: -6px; } .play-acts label { display: flex; align-items: center; gap: 12px; font-weight: 600; flex-basis: 100%; } input[type=range] { accent-color: var(--blue); width: 190px; }
-.easel { aspect-ratio: 1000 / 1050; width: min(100%, 80svh); justify-self: end; touch-action: none; cursor: none; }
+.easel { aspect-ratio: 367 / 415; width: min(100%, 72svh); justify-self: end; touch-action: none; cursor: none; }
 
 /* sunset */
 .hello { height: max(112svh, 720px); padding: 13svh var(--edge) 0; color: #fff; overflow: hidden; }

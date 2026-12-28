@@ -67,8 +67,8 @@ def url(im, q=86):
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode(), len(buf.getvalue())
 
 
-def portrait(name, crop, width, radius):
-    im = Image.open(SRC / name).convert("RGBA").crop(crop)
+def portrait(name, width, radius):
+    im = Image.open(SRC / name).convert("RGBA")
     im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     a = np.asarray(im).astype(np.float32)
     al = a[..., 3] / 255
@@ -97,11 +97,10 @@ def add(key, paint, line):
     out[key] = e
 
 
-p, l = portrait("portrait-hero.webp", (150, 90, 1500, 1330), 1200, 5)
-add("ravi", p, l)
-_, l = portrait("portrait-front.webp", (0, 0, 1200, 1260), 1000, 4)
+p, l = portrait("vijay-hero.png", 1000, 4)
+add("vijay", p, l)
 add("front", None, l)
-for n in ["self-building", "anthesis", "silicon-atlas", "pomelo", "orion-arena", "vending-machine"]:
+for n in ["ghilli", "thuppakki", "mersal", "leo"]:
     im = np.asarray(Image.open(MEDIA / f"{n}.jpg").convert("RGB").resize((1120, 700), Image.LANCZOS))
     add(n, oil(im, 2), pencil(im, sigma=1.0, tone=.12))
 

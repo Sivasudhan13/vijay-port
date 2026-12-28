@@ -4,10 +4,9 @@
 const short = id => `https://www.youtube.com/shorts/${id}`;
 
 window.SITE = {
-  youtube: 'https://www.youtube.com/@Ravi_Paribrajak',
-  instagram: 'https://www.instagram.com/ravi_paribrajakk/',
-  github: 'https://github.com/Ravi-paribrajak',
-  lastPortfolio: short('o8c0Uh1O-1A'),
+  wiki: 'https://en.wikipedia.org/wiki/Vijay_(actor)',
+  imdb: 'https://en.wikipedia.org/wiki/Vijay_filmography',
+  instagram: 'https://www.instagram.com/actorvijay/',
   brushes: 12,            // how many work on the page (the sunset calls in more)
   swarm: 42,              // how many extra arrive for the sunset
 };
@@ -21,33 +20,29 @@ window.PAINT = {
   white: '#FBFBF7', graphite: '#3A3A42',
 };
 
-/* id must match a picture made by tools/prepare_pictures.py and a video in media/ */
+/* id must match a picture made by tools/prepare_pictures.py */
 window.WORK = [
-  { id: 'self-building', title: 'Self-Building Portfolio', url: short('o8c0Uh1O-1A'), note: '790K views',
-    text: 'A crew of cursors flies in, argues about colours and builds my portfolio while you watch.' },
-  { id: 'anthesis', title: 'Anthesis', url: 'https://www.youtube.com/@Ravi_Paribrajak',
-    text: 'A flower shop where every petal is drawn live and blooms open as you scroll.' },
-  { id: 'silicon-atlas', title: 'Silicon Atlas', url: short('PgHQjB3TPHM'),
-    text: 'One unbroken zoom from a data-centre aisle down to a single silicon atom.' },
-  { id: 'pomelo', title: 'Pomelo', url: short('kUSQ7fRUoAI'),
-    text: 'A supermarket you walk through. Scroll to push the cart, then pay at self-checkout.' },
-  { id: 'orion-arena', title: 'Orion Arena', url: short('wwgPPDuKDGU'), note: '14,000 seats',
-    text: 'Pick a seat in 3D and the camera drops you into it, so you see your view before you buy.' },
-  { id: 'vending-machine', title: 'Vending Machine', url: 'https://www.youtube.com/@Ravi_Paribrajak',
-    text: 'Drop in a coin, punch in a code and my projects fall out as snacks.' },
+  { id: 'ghilli', title: 'Ghilli', url: 'https://en.wikipedia.org/wiki/Ghilli', note: '2004 • All-Time Classic',
+    text: 'Directed by Dharani. Vijay as Madurai Velu turned a high-octane kabaddi chase into Tamil cinema’s defining mass entertainer.' },
+  { id: 'thuppakki', title: 'Thuppakki', url: 'https://en.wikipedia.org/wiki/Thuppakki', note: '2012 • ₹100Cr+ Club',
+    text: 'Directed by A. R. Murugadoss. As Army intelligence officer Jagdish Dhanapal, Vijay delivered a razor-sharp action thriller.' },
+  { id: 'mersal', title: 'Mersal', url: 'https://en.wikipedia.org/wiki/Mersal', note: '2017 • Triple Role',
+    text: 'Directed by Atlee with music by A. R. Rahman. A grand blockbuster showcasing Vijay as Vetri, Maaran, and Vetrimaaran.' },
+  { id: 'leo', title: 'Leo', url: 'https://en.wikipedia.org/wiki/Leo_(2023_Indian_film)', note: '2023 • Career-Best Gross',
+    text: 'Directed by Lokesh Kanagaraj. A gritty LCU action drama starring Vijay as café owner Parthiban and his past as Leo Das.' },
 ];
 
 window.APPS = [
-  { title: 'AirDrop for Android', text: 'Sends files between an Android phone and a Mac. 190K people watched it work.', url: short('8VufRtj8LUQ') },
-  { title: 'Pawtrol', text: 'A cat naps above your Dock and swats the tab shut when you scroll Reels.', url: short('nwAGyixhEfY') },
-  { title: 'Face ID for Mac', text: 'Look at your MacBook and it unlocks. The scan drops out of the notch.', url: short('MX5mSfaUOqk') },
-  { title: 'iDrop', text: 'Flick a photo off the edge of your iPhone and it lands on your Mac.', url: short('rUDblkN2fKw') },
+  { title: 'Poove Unakkaga (1996)', text: 'Directed by Vikraman — the romantic drama that gave Vijay his first major breakthrough.', url: 'https://en.wikipedia.org/wiki/Poove_Unakkaga' },
+  { title: 'Pokkiri (2007)', text: 'Prabhu Deva’s action sensation featuring iconic dialogue, dance, and a 200-day theatrical run.', url: 'https://en.wikipedia.org/wiki/Pokkiri' },
+  { title: 'Kaththi (2014)', text: 'Dual roles as Kathiresan and Jeevanandham, blending mass action with a powerful social message.', url: 'https://en.wikipedia.org/wiki/Kaththi' },
+  { title: 'Master (2021)', text: 'Vijay as Professor JD opposite Vijay Sethupathi — the post-pandemic box-office phenomenon.', url: 'https://en.wikipedia.org/wiki/Master_(2021_film)' },
 ];
 
 window.STORY = [
-  { year: '2021', title: 'Got my first laptop', text: 'I taught myself Python and web development on it.' },
-  { year: '2024', title: 'Started studying computer science', text: 'I wired my first Arduino circuits the same year.' },
-  { year: '2025', title: 'Started making videos', text: 'I launched this channel, then Aditya Invents.' },
-  { year: '2026', title: 'Went freelance', text: 'Web, AI and hardware projects for clients in three countries.' },
-  { year: 'Now', title: 'A new build nearly every week', text: 'I gave my first tech talk in October. The builds keep coming.' },
+  { year: '1984', title: 'Started as a child artist', text: 'First appeared on screen at age 10 in Vetri, followed by Kudumbam and Naan Sigappu Manithan.' },
+  { year: '1992', title: 'Lead debut in Naalaiya Theerpu', text: 'Stepped into leading roles at 18 under his father S. A. Chandrasekhar’s direction.' },
+  { year: '1996', title: 'Breakthrough with Poove Unakkaga', text: 'Won hearts across Tamil Nadu and followed it up with Kadhalukku Mariyadhai and Thulladha Manamum Thullum.' },
+  { year: '2004', title: 'Mass superstardom with Ghilli', text: 'Shattered box-office records and cemented his status as one of Indian cinema’s biggest crowd-pullers.' },
+  { year: '2012–23', title: 'Pan-Indian blockbusters', text: 'Delivered consecutive mega-hits from Thuppakki and Kaththi to Mersal, Master, and Leo.' },
 ];

@@ -18,14 +18,14 @@ $('.tubes').innerHTML = TUBES.map(([n], i) => `<button type="button" aria-label=
 /* ---- can this browser paint? ---------------------------------------- */
 let ok = false; try { ok = !qs.has('flat') && Paint.init($('#paint')) && Brushes.init($('#brushes')); } catch (e) { console.error(e); }
 if (!ok) {
-  root.classList.add('flat'); $$('.piece').forEach(p => $('.shot', p).style.backgroundImage = `url(media/${p.dataset.id}.jpg)`); $('.portrait').style.backgroundImage = `url(${PICTURES.ravi.paint})`;
+  root.classList.add('flat'); $$('.piece').forEach(p => $('.shot', p).style.backgroundImage = `url(media/${p.dataset.id}.jpg)`); $('.portrait').style.backgroundImage = `url(${PICTURES.vijay.paint})`;
   return;
 }
 root.classList.add('painting');
 Crew.state.still = matchMedia('(prefers-reduced-motion: reduce)').matches && !qs.has('motion');
 if (qs.has('clean')) document.body.classList.add('clean');
 if (qs.has('speed')) Crew.state.speed = Math.max(.25, Math.min(6, +qs.get('speed') || 1));
-await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'RAVI'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('ravi', 'paint'), Paint.decode('ravi', 'pencil'), Paint.decode('front', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
+await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'VIJAY'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('vijay', 'paint'), Paint.decode('vijay', 'pencil'), Paint.decode('front', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
 
 /* ---- helpers for writing jobs --------------------------------------- */
 const finished = new Set(); let pages = {};
@@ -104,8 +104,8 @@ function hero() {
   const letters = headings(pg, [{ el: ra, colors: blue, order: 0, needs: i => i ? [sun] : [] }, { el: vi, colors: blue, order: 0, needs: i => i ? [] : [sun] }]);
   // the portrait sits on top of both
   const b = at(pg, $('.portrait')), rect = [b.x, b.y, b.w, b.h], fade = [b.y + b.h * .70, b.y + b.h * .99], clip = [b.x - 20, b.y - 20, b.w - 40, b.h + 40], y0 = b.y, y1 = b.y + b.h;
-  const base = { src: ['ravi', 'paint'], rect, mode: 1, clip, clipRag: 44 }, P = (key, paths, o, speed, needs, order = 1, n = 3) => split(paths, n).map((p, i) => job(pg, key + i, y0, y1, { x: b.x, needs, order, kind: o.mode === 2 ? 'pencil' : 'brush', steps: p.map(q => S.stroke(pg, q, { ...base, ...o }, speed)) }));
-  const line = P('p-line', scrub(b, .55, 120, .6), { mode: 2, src: ['ravi', 'pencil'], width: 150, c: ['#22222A'], alpha: .92, fade }, 9000, [sun, ...beams, letters[1], letters[2]], 0, 3);
+  const base = { src: ['vijay', 'paint'], rect, mode: 1, clip, clipRag: 44 }, P = (key, paths, o, speed, needs, order = 1, n = 3) => split(paths, n).map((p, i) => job(pg, key + i, y0, y1, { x: b.x, needs, order, kind: o.mode === 2 ? 'pencil' : 'brush', steps: p.map(q => S.stroke(pg, q, { ...base, ...o }, speed)) }));
+  const line = P('p-line', scrub(b, .55, 120, .6), { mode: 2, src: ['vijay', 'pencil'], width: 150, c: ['#22222A'], alpha: .92, fade }, 9000, [sun, ...beams, letters[1], letters[2]], 0, 3);
   const block = P('p-block', scrub(b, -.7, 96, .55), { width: 96, lod: 5, body: 1.1, dry: .22, rag: .22, fade, c: ['#8A5236'] }, 5200, line, 0, 5);
   const form = P('p-form', scrub(b, .35, 50, .56), { width: 50, lod: 2.4, body: .8, dry: .22, rag: .18, fade: [fade[0] - b.h * .03, fade[1] - b.h * .06], c: ['#B0714A'] }, 4700, block, 0, 6);
   P('p-fine', scrub({ ...b, h: b.h * .9 }, -.5, 34, .54), { width: 34, lod: 0, body: .24, dry: 0, rag: .1, fade: [fade[0] - b.h * .05, fade[1] - b.h * .09], c: ['#C98A5E'] }, 4800, form, 0, 9);
@@ -205,7 +205,7 @@ $('#wipe').addEventListener('click', () => {
 });
 $('#save').addEventListener('click', () => {
   if (!easel) return; const [x, y, w, h] = easel.rect, cv = Paint.snapshot(easel.pg, x, y, w, h, 1400 / w), a = document.createElement('a');
-  a.download = 'ravi-painted-by-me.png'; a.href = cv.toDataURL('image/png'); a.click();
+  a.download = 'vijay-painted-by-me.png'; a.href = cv.toDataURL('image/png'); a.click();
 });
 
 /* ---- video on hover --------------------------------------------------- */
