@@ -26,7 +26,7 @@
 <header class="bar">
   <a class="name" href="#home">CM Thalapathy Vijay</a>
   <nav aria-label="Sections">
-    <a href="#work">Best Films</a><a href="#story">Career</a><a href="#politics">Politics</a><a href="#paint-me">Paint me</a><a href="#hello">Legacy</a>
+    <a href="#work">Best Films</a><a href="#story">Career</a><a href="#politics">Politics</a><a href="#paint-me">Paint me</a><a href="#vote">Vote</a><a href="#hello">Legacy</a>
   </nav>
 </header>
 
@@ -116,6 +116,27 @@
         <div class="spot-frame" data-id="rampwalk">
           <video muted loop playsinline preload="auto" src="media/rampwalk.mp4"></video>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vote" class="vote" data-ink="dark">
+    <div class="vote-wrap">
+      <div class="vote-side">
+        <h2 aria-label="Vote for CM Vijay"><span class="paint">VOTE</span><span class="paint">NOW</span></h2>
+        <p class="lead wash">Every vote colours one tiny <b>VIJAY</b> word from the center outward. 40,000 votes reveal the full portrait.</p>
+        <div class="vote-meter wash">
+          <div class="vote-nums"><b id="vote-count">0</b><span>/ 40,000 Votes</span></div>
+          <div class="vote-bar" aria-hidden="true"><i id="vote-fill"></i></div>
+        </div>
+        <div class="vote-acts wash">
+          <button type="button" class="button" id="vote-btn">VOTE</button>
+          <span class="vote-hint" id="vote-hint">Click Vote to colour the next VIJAY</span>
+        </div>
+      </div>
+      <div class="vote-stage">
+        <canvas id="vote-mosaic" width="1600" height="1600" aria-label="40,000-segment VIJAY word mosaic portrait"></canvas>
+        <div class="vote-ping" id="vote-ping" aria-hidden="true"></div>
       </div>
     </div>
   </section>

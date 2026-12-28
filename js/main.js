@@ -197,6 +197,83 @@ function checkSpotVideo(frame) {
   if (done && inView) { v.play().then(() => frame.classList.add('playing')).catch(() => {}); }
   else if (!inView) { frame.classList.remove('playing'); v.pause(); }
 }
+function voteSection() {
+  const el = $('#vote'), pg = pages.vote = new Paint.Painting(el, C.canvas), hs = $$('.paint', el);
+  headings(pg, hs.map(h => ({ el: h, colors: [C.red, C.redLight, C.redDeep] })));
+  washes(pg, $$('.wash', el), C.red, { order: 1 });
+}
+let voteOrder = null, voteCount = +(localStorage.getItem('vijay_votes_40k') || 0);
+const VOTE_COLS = 200, VOTE_ROWS = 200, VOTE_TOTAL = VOTE_COLS * VOTE_ROWS;
+function initVoteMosaic() {
+  const cv = $('#vote-mosaic'), btn = $('#vote-btn'), countEl = $('#vote-count'), fillEl = $('#vote-fill'), hintEl = $('#vote-hint'), pingEl = $('#vote-ping');
+  if (!cv || !btn) return;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, cw = W / VOTE_COLS, ch = H / VOTE_ROWS;
+  const img = new Image();
+  img.onload = () => {
+    const tmp = document.createElement('canvas'); tmp.width = VOTE_COLS; tmp.height = VOTE_ROWS;
+    const tc = tmp.getContext('2d');
+    const sc = Math.min(VOTE_COLS / img.naturalWidth, VOTE_ROWS / img.naturalHeight);
+    const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+    tc.drawImage(img, (VOTE_COLS - dw) / 2, (VOTE_ROWS - dh) / 2, dw, dh);
+    const px = tc.getImageData(0, 0, VOTE_COLS, VOTE_ROWS).data;
+
+    // 40,000 cells sorted outward from one single center point (cx, cy)
+    const cx = VOTE_COLS * 0.5, cy = VOTE_ROWS * 0.45, list = [];
+    for (let r = 0; r < VOTE_ROWS; r++) {
+      for (let c = 0; c < VOTE_COLS; c++) {
+        const i = (r * VOTE_COLS + c) * 4, a = px[i + 3];
+        const dx = c - cx, dy = r - cy, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+        const col = a > 30 ? `rgb(${px[i]},${px[i + 1]},${px[i + 2]})` : '#F7D24A';
+        list.push({ c, r, dist, ang, col });
+      }
+    }
+    list.sort((a, b) => a.dist - b.dist || a.ang - b.ang);
+    voteOrder = list;
+
+    // Draw faint unrevealed 40,000-word VIJAY grid
+    ctx.fillStyle = '#F7F7F5'; ctx.fillRect(0, 0, W, H);
+    ctx.font = `700 ${Math.floor(ch * 0.52)}px "Instrument Sans", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(58, 58, 66, 0.16)';
+    for (let k = 0; k < VOTE_TOTAL; k++) {
+      const cell = list[k];
+      ctx.fillText('VIJAY', (cell.c + 0.5) * cw, (cell.r + 0.5) * ch);
+    }
+
+    const paintCell = k => {
+      const cell = voteOrder[k]; if (!cell) return;
+      const x = cell.c * cw, y = cell.r * ch;
+      ctx.fillStyle = '#FFFDF8'; ctx.fillRect(x, y, cw, ch);
+      ctx.fillStyle = cell.col;
+      ctx.fillText('VIJAY', x + cw * 0.5, y + ch * 0.5);
+    };
+
+    const clamped = Math.min(VOTE_TOTAL, Math.max(0, voteCount));
+    for (let k = 0; k < clamped; k++) paintCell(k);
+    const syncUI = () => {
+      countEl.textContent = voteCount.toLocaleString();
+      fillEl.style.width = `${(voteCount / VOTE_TOTAL) * 100}%`;
+      if (voteCount >= VOTE_TOTAL) { btn.textContent = '40,000 REVEALED!'; hintEl.textContent = 'All 40,000 VIJAY segments revealed!'; }
+    };
+    syncUI();
+
+    btn.addEventListener('click', () => {
+      if (!voteOrder || voteCount >= VOTE_TOTAL) return;
+      const cell = voteOrder[voteCount];
+      paintCell(voteCount);
+      voteCount++;
+      localStorage.setItem('vijay_votes_40k', voteCount);
+      syncUI();
+      if (pingEl && cell) {
+        pingEl.style.left = `${(cell.c + 0.5) / VOTE_COLS * 100}%`;
+        pingEl.style.top = `${(cell.r + 0.5) / VOTE_ROWS * 100}%`;
+        pingEl.classList.remove('pop'); void pingEl.offsetWidth; pingEl.classList.add('pop');
+      }
+      hintEl.textContent = `Vote #${voteCount.toLocaleString()} coloured VIJAY (${cell.c}, ${cell.r})`;
+    });
+  };
+  img.src = PICTURES.vijay.paint;
+}
 function hello() {
   const el = $('#hello'), pg = pages.hello = new Paint.Painting(el, C.yellow), plan = sunsetPlan(pg.w, pg.h), keep = [...$$('.paint', el), ...$$('.wash', el)].map(e => at(pg, e)), size = n => Math.ceil(n / (innerWidth < 760 ? 14 : 11));
   const lay = (name, list, n, speed, needs) => split(list, n).map((p, i) => { const ys = p.map(q => q.pts[0][1]); return job(pg, `sunset-${name}${i}`, Math.min(...ys), Math.max(...ys) + 20, { needs, order: 0, x: pg.x + p[0].pts[0][0], swarm: true, steps: p.map(q => S.stroke(pg, q.pts, q.o, speed)) }); });
@@ -212,7 +289,7 @@ function hello() {
 let width = 0;
 function build() {
   width = root.clientWidth; Paint.clear(); Crew.reset(); easel = null; Paint.resize(); Brushes.resize();
-  hero(); work(); story(); politics(); play(); spotlight('launch', true); spotlight('rampwalk', false); hello();
+  hero(); work(); story(); politics(); play(); spotlight('launch', true); spotlight('rampwalk', false); voteSection(); hello();
   Crew.hire('wide', 1); Crew.hire('pencil', 3); Crew.hire('brush', SITE.brushes - 1); swarmed = false;
   Crew.tasks.filter(t => t.redo).forEach(t => Crew.instant(t)); count();
 }
@@ -319,6 +396,7 @@ function header() {
 }
 
 build();
+initVoteMosaic();
 let last = performance.now();
 function frame(t) {
   const dt = Math.min(.05, Math.max(.001, (t - last) / 1000)); last = t;
