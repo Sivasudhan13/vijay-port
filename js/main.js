@@ -220,7 +220,17 @@ const SPEEDS = [1, 2, .5]; let tour = qs.has('tour');
 const pause = () => { Crew.state.paused = !Crew.state.paused; $('#pause').textContent = Crew.state.paused ? 'Resume' : 'Pause'; };
 const speed = () => { Crew.state.speed = SPEEDS[(SPEEDS.indexOf(Crew.state.speed) + 1) % 3]; $('#speed').textContent = `${Crew.state.speed}×`.replace('0.5', '½'); };
 const sound = () => { const on = Sound.toggle(); $('#sound').textContent = on ? 'Sound on' : 'Sound off'; $('#sound').setAttribute('aria-pressed', on); };
-$('#pause').onclick = pause; $('#speed').onclick = speed; $('#sound').onclick = sound; $('#again').onclick = again;
+const bgm = $('#bgm'), musicBtn = $('#music'); let musicWanted = true;
+const syncMusic = () => { const on = bgm && !bgm.paused; musicBtn.textContent = on ? 'Music on' : 'Music off'; musicBtn.setAttribute('aria-pressed', on); };
+const startMusic = () => { if (bgm && musicWanted && bgm.paused) bgm.play().then(syncMusic).catch(() => {}); };
+const toggleMusic = () => { if (!bgm) return; if (bgm.paused) { musicWanted = true; bgm.play().then(syncMusic).catch(() => {}); } else { musicWanted = false; bgm.pause(); syncMusic(); } };
+if (bgm) {
+  bgm.volume = 0.7;
+  startMusic();
+  for (const ev of ['pointerdown', 'keydown', 'touchstart', 'click']) addEventListener(ev, startMusic, { passive: true });
+  bgm.addEventListener('play', syncMusic); bgm.addEventListener('pause', syncMusic);
+}
+$('#pause').onclick = pause; $('#speed').onclick = speed; $('#music').onclick = toggleMusic; $('#sound').onclick = sound; $('#again').onclick = again;
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return; const k = e.key.toLowerCase();
   if (k === ' ' && e.target === document.body) { e.preventDefault(); pause(); } else if (k === 's') speed(); else if (k === 'm') sound(); else if (k === 'r') again(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 't') tour = !tour; else if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen();
