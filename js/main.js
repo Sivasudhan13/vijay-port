@@ -12,6 +12,7 @@ $('.wall').innerHTML = WORK.map(w => `<a class="piece" href="${w.url}" target="_
   <div class="cap wash"><div><h3>${esc(w.title)}</h3>${w.note ? `<span>${esc(w.note)}</span>` : ''}</div><p>${esc(w.text)}</p></div></a>`).join('');
 $('.apps ul').innerHTML = APPS.map(a => `<li class="wash"><a href="${a.url}" target="_blank" rel="noopener"><b>${esc(a.title)}</b>${esc(a.text)}</a></li>`).join('');
 $('.story ol').innerHTML = STORY.map(s => `<li><div class="year wash">${esc(s.year)}</div><div class="tale wash"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join('');
+$('.pol-list').innerHTML = POLITICS.map(p => `<li class="wash"><b>${esc(p.year)}</b><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></li>`).join('');
 const TUBES = [['Blue', C.blue, C.blueLight, C.blueDeep], ['Yellow', C.yellow, C.yellowLight, C.orange], ['Red', C.red, C.redLight, C.redDeep], ['Green', C.green, '#2FB98A', '#064A37'], ['Rose', C.rose, '#FF6E9C', '#8F1540'], ['Brown', '#8A4B2A', '#B9723F', '#4F2713'], ['Black', '#191A24', '#363848', '#08080C'], ['White', '#FBFBF7', '#FFFFFF', '#E4E7F2']];
 $('.tubes').innerHTML = TUBES.map(([n], i) => `<button type="button" aria-label="${n}" aria-pressed="${i === 0}"></button>`).join('');
 
@@ -25,7 +26,7 @@ root.classList.add('painting');
 Crew.state.still = matchMedia('(prefers-reduced-motion: reduce)').matches && !qs.has('motion');
 if (qs.has('clean')) document.body.classList.add('clean');
 if (qs.has('speed')) Crew.state.speed = Math.max(.25, Math.min(6, +qs.get('speed') || 1));
-await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'VIJAY'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('vijay', 'paint'), Paint.decode('vijay', 'pencil'), Paint.decode('front', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
+await Promise.all([document.fonts.load('80px "Dela Gothic One"', 'VIJAY'), document.fonts.load('18px "Instrument Sans"'), Paint.decode('vijay', 'paint'), Paint.decode('vijay', 'pencil'), Paint.decode('front', 'pencil'), Paint.decode('tvkflag', 'paint'), Paint.decode('tvkflag', 'pencil'), ...WORK.flatMap(w => [Paint.decode(w.id, 'paint'), Paint.decode(w.id, 'pencil')])]);
 
 /* ---- helpers for writing jobs --------------------------------------- */
 const finished = new Set(); let pages = {};
@@ -135,6 +136,36 @@ function story() {
   const cols = [C.blue, C.green, C.red, C.rose, C.violet];
   rows.forEach((r, i) => { const t = job(pg, `story-band${i}`, i ? rows[i - 1].y : r.y, r.y + H, { order: 0, needs: prev, x: i % 2 ? pg.w : 0, steps: [S.part(pg, make, Math.min(1, per[i]), 2300, cols[i], H * 1.02)] }); prev = [t]; const li = $$('li', el)[i]; washes(pg, $$('.wash', li), i ? cols[i] : C.blue, { tag: 'y' + i, order: 1, needs: [t] }); });
 }
+let flagImg = null, flagStage = null, flagCv = null;
+function politics() {
+  const el = $('#politics'), pg = pages.politics = new Paint.Painting(el, C.canvas), hs = $$('.paint', el);
+  headings(pg, hs.map(h => ({ el: h, colors: ['#9E111E', C.red, '#6E0A14'] })));
+  washes(pg, $$('.wash', el), '#9E111E', { order: 2 });
+  const pole = at(pg, $('.flag-pole', el)), box = $('.flag-box', el), b = at(pg, box), rect = [b.x, b.y, b.w, b.h];
+  const stick = job(pg, 'tvk-pole', pole.y, pole.y + pole.h, {
+    x: pg.x + pole.x, order: 1,
+    steps: [S.stroke(pg, [[pole.x + pole.w * .5, pole.y + pole.h], [pole.x + pole.w * .5, pole.y]], { width: pole.w * 1.15, c: ['#3B2314', '#5D3A1A', '#D4AF37'], body: 1.4, dry: .05, rag: .1 }, 1600)]
+  });
+  const sketch = split(scrub(b, .4, 90, .62), 2).map((p, i) => job(pg, `tvkflag-pencil${i}`, b.y, b.y + b.h, { x: pg.x + b.x, order: 1, kind: 'pencil', needs: [stick], steps: p.map(q => S.stroke(pg, q, { mode: 2, src: ['tvkflag', 'pencil'], rect, width: 110, c: [C.graphite], alpha: .85, clip: rect }, 3200)) }));
+  const rough = split(scrub(b, -.35, 56, .6), 3).map((p, i) => job(pg, `tvkflag-rough${i}`, b.y, b.y + b.h, { x: pg.x + b.x, order: 1, needs: sketch, steps: p.map(q => S.stroke(pg, q, { mode: 1, src: ['tvkflag', 'paint'], rect, lod: 4, width: 56, clip: rect, clipRag: 6, body: 1.1, dry: .2, rag: .15, c: ['#9E111E'] }, 3000)) }));
+  const fine = split(scrub(b, .12, 34, .55, .03), 3).map((p, i) => job(pg, `tvkflag-fine${i}`, b.y, b.y + b.h, { x: pg.x + b.x, order: 1, needs: rough, steps: p.map(q => S.stroke(pg, q, { mode: 1, src: ['tvkflag', 'paint'], rect, lod: .2, width: 34, clip: rect, clipRag: 6, body: .35, dry: 0, rag: .1, c: ['#FFC20E'] }, 3400)) }));
+  flagStage = $('.flag-stage', el); flagCv = $('.flag-wave', el);
+  const lastFine = fine[fine.length - 1], prevDone = lastFine.onDone;
+  lastFine.onDone = () => { prevDone(); if (flagStage && !Crew.state.still) flagStage.classList.add('waving'); };
+  if (!flagImg) { flagImg = new Image(); flagImg.src = PICTURES.tvkflag.paint; }
+}
+function waveFlag(sec) {
+  if (!flagCv || !flagImg || !flagImg.complete || !flagStage || !flagStage.classList.contains('waving')) return;
+  const dw = flagCv.clientWidth | 0, dh = flagCv.clientHeight | 0; if (!dw || !dh) return;
+  if (flagCv.width !== dw || flagCv.height !== dh) { flagCv.width = dw; flagCv.height = dh; }
+  const ctx = flagCv.getContext('2d'), pad = 14, fh = dh - pad * 2, iw = flagImg.naturalWidth, ih = flagImg.naturalHeight;
+  ctx.clearRect(0, 0, dw, dh);
+  for (let x = 0; x < dw; x += 2) {
+    const u = x / dw, wave = Math.sin(u * 5.6 - sec * 3.8) * 11 * u, shade = Math.cos(u * 5.6 - sec * 3.8) * .12 * u;
+    ctx.drawImage(flagImg, Math.floor(u * iw), 0, Math.max(1, Math.ceil(2 / dw * iw)), ih, x, pad + wave, 2.5, fh);
+    if (shade !== 0) { ctx.fillStyle = shade > 0 ? `rgba(255,255,255,${shade})` : `rgba(0,0,0,${-shade})`; ctx.fillRect(x, pad + wave, 2.5, fh); }
+  }
+}
 let easel;
 function play() {
   const el = $('#paint-me'), pg = pages.play = new Paint.Painting(el, C.canvas), wet = flood(pg, [C.yellow, '#FFD02E', '#FFAE12'], { toEdge: true }), hs = $$('.paint', el), all = wet(1e9);
@@ -159,7 +190,7 @@ function hello() {
 let width = 0;
 function build() {
   width = root.clientWidth; Paint.clear(); Crew.reset(); easel = null; Paint.resize(); Brushes.resize();
-  hero(); work(); story(); play(); hello();
+  hero(); work(); story(); politics(); play(); hello();
   Crew.hire('wide', 1); Crew.hire('pencil', 3); Crew.hire('brush', SITE.brushes - 1); swarmed = false;
   Crew.tasks.filter(t => t.redo).forEach(t => Crew.instant(t)); count();
 }
@@ -171,7 +202,7 @@ $('#paint').addEventListener('webglcontextlost', e => e.preventDefault());
 $('#paint').addEventListener('webglcontextrestored', () => { Paint.setup(); build(); });
 
 function again() {
-  finished.clear(); $$('.washed').forEach(e => { e.classList.remove('washed'); e.classList.add('wash'); e.style.removeProperty('--w'); });
+  finished.clear(); if (flagStage) flagStage.classList.remove('waving'); $$('.washed').forEach(e => { e.classList.remove('washed'); e.classList.add('wash'); e.style.removeProperty('--w'); });
   $$('.wash').forEach(e => e.style.removeProperty('--w')); root.classList.add('touring'); scrollTo(0, 0); build(); requestAnimationFrame(() => root.classList.remove('touring'));
 }
 
@@ -259,7 +290,7 @@ function frame(t) {
   const dt = Math.min(.05, Math.max(.001, (t - last) / 1000)); last = t;
   drive(dt); Crew.update(dt); minePaint(dt);
   if (!swarmed && !Crew.state.still && Crew.tasks.some(j => j.swarm && !j.done && j.top < scrollY + innerHeight * .9)) { swarmed = true; Crew.hire('brush', innerWidth < 760 ? 12 : SITE.swarm, { temp: true }); }
-  Paint.render(); const list = Crew.agents.filter(a => a.seen).map(a => ({ ...a, y: a.y - scrollY })); if (mine.on) list.push({ ...mine, y: mine.y - scrollY });
+  Paint.render(); waveFlag(t / 1000); const list = Crew.agents.filter(a => a.seen).map(a => ({ ...a, y: a.y - scrollY })); if (mine.on) list.push({ ...mine, y: mine.y - scrollY });
   list.sort((a, b) => a.y - b.y); Brushes.draw(list); Sound.update(Crew.state.activity, t / 1000); header(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -81,6 +81,21 @@ h2 .paint + .paint { margin-top: -.04em; }
 .year { height: var(--band); display: flex; align-items: center; font: 400 clamp(38px, 4.7vw, 72px)/1 var(--display); color: #fff; }
 .tale { padding-top: 14px; } .tale h3 { font-size: clamp(20px, 1.8vw, 27px); line-height: 1.2; letter-spacing: -.015em; } .tale p { color: var(--soft); max-width: 44ch; margin-top: 4px; }
 
+/* politics / CM Thalapathy */
+.politics { padding: 14svh var(--edge); }
+.pol-grid { margin-top: clamp(36px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.pol-copy { display: grid; gap: 28px; }
+.pol-list { display: grid; gap: 22px; }
+.pol-list li { border-left: 4px solid #9E111E; padding-left: 18px; }
+.pol-list b { display: block; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #9E111E; margin-bottom: 2px; }
+.pol-list h3 { font-size: clamp(19px, 1.6vw, 24px); line-height: 1.24; letter-spacing: -.012em; }
+.pol-list p { color: var(--soft); margin-top: 4px; font-size: 16.5px; line-height: 1.45; max-width: 46ch; }
+.flag-stage { position: relative; display: flex; align-items: flex-start; padding-left: 18px; min-height: clamp(260px, 34vw, 440px); }
+.flag-pole { width: 16px; height: clamp(290px, 38vw, 480px); flex: none; }
+.flag-box { position: relative; width: 100%; max-width: 560px; aspect-ratio: 16 / 10; margin-top: 14px; margin-left: -4px; }
+.flag-wave { position: absolute; inset: -14px 0; width: 100%; height: calc(100% + 28px); opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.flag-stage.waving .flag-wave { opacity: 1; }
+
 /* your turn */
 .play { padding: 14svh var(--edge); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; align-items: center; min-height: 100svh; }
 .play h2 { font-size: clamp(56px, 10.6vw, 160px); } .play-side > p { margin: 26px 0 28px; max-width: 36ch; font-size: 20px; line-height: 1.42; font-weight: 500; }
@@ -106,7 +121,7 @@ h2 .paint + .paint { margin-top: -.04em; }
   .hero h1 .paint:last-child { position: absolute; right: var(--edge); bottom: 0; }
   .sun { top: calc(60px + 70vw); width: 88vw; } .portrait { top: calc(60px + 33vw); width: 96vw; transform: translateX(-34%); }
   .hero-left, .hero-right { position: relative; inset: auto; width: auto; margin: 22px var(--edge) 0; } .hero-left { gap: 18px; } .hero-right { margin-top: 34px; } .hero-right { font-size: 17px; }
-  .work-top, .apps, .apps ul, .play { grid-template-columns: 1fr; } h2 { font-size: 13.4vw; } .hello h2 { font-size: 19vw; } .play h2 { font-size: 19vw; }
+  .work-top, .apps, .apps ul, .pol-grid, .play { grid-template-columns: 1fr; } h2 { font-size: 13.4vw; } .hello h2 { font-size: 19vw; } .play h2 { font-size: 19vw; }
   .piece:nth-child(n) { grid-column: 1 / -1; margin-top: 0; } .cap { min-height: 116px; }
   .story { --row: 276px; } .story li:nth-child(n) { width: 66%; } .easel { width: 100%; } .play-side { display: contents; } .play h2 { order: 0; } .play-side > p { order: 1; margin: 0; } .easel { order: 2; } .tubes { order: 3; } .play-acts { order: 4; margin-top: 0; }
   .tubes button { width: 46px; height: 46px; } .tray-count, .tray #speed { display: none; } .tray button:not(#pause) { max-width: 120px; padding-inline: 10px; opacity: 1; }

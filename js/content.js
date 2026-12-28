@@ -46,3 +46,9 @@ window.STORY = [
   { year: '2004', title: 'Mass superstardom with Ghilli', text: 'Shattered box-office records and cemented his status as one of Indian cinema’s biggest crowd-pullers.' },
   { year: '2012–23', title: 'Pan-Indian blockbusters', text: 'Delivered consecutive mega-hits from Thuppakki and Kaththi to Mersal, Master, and Leo.' },
 ];
+
+window.POLITICS = [
+  { year: 'Feb 2024', title: 'Launched Tamilaga Vettri Kazhagam (TVK)', text: 'Announced his entry into public life, founding TVK with a focus on social justice, education, and clean governance.' },
+  { year: 'Aug 2024', title: 'Unveiled the Party Flag & Anthem', text: 'Introduced the maroon-and-gold flag featuring twin elephants and the Vaagai flower in Chennai.' },
+  { year: 'Oct 2024 – 2026', title: 'Vikravandi Maanadu & 2026 Vision', text: 'Addressed a massive state conference in Vikravandi, outlining TVK’s ideological pillars ahead of the 2026 assembly polls.' },
+];
