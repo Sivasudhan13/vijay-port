@@ -203,7 +203,7 @@ function voteSection() {
   washes(pg, $$('.wash', el), C.red, { order: 1 });
 }
 let voteOrder = null, voteCount = +(localStorage.getItem('vijay_votes_40k') || 0), paintedCount = 0;
-const VOTE_COLS = 200, VOTE_ROWS = 200, VOTE_TOTAL = VOTE_COLS * VOTE_ROWS;
+const VOTE_COLS = 200, VOTE_ROWS = 200, VOTE_TOTAL = VOTE_COLS * VOTE_ROWS, VOTE_BASE = 400;
 const VOTE_API = 'https://abacus.jasoncameron.dev';
 const VOTE_NS = 'cm-vijay-anna.vercel.app', VOTE_KEY = 'vijay-40k-votes';
 function initVoteMosaic() {
@@ -275,14 +275,14 @@ function initVoteMosaic() {
       }
     };
 
-    applyTotal(voteCount, false);
+    applyTotal(Math.max(VOTE_BASE, voteCount), false);
 
     const fetchGlobal = async () => {
       try {
         const r = await fetch(`${VOTE_API}/get/${VOTE_NS}/${VOTE_KEY}`, { cache: 'no-store' });
         if (!r.ok) return;
         const d = await r.json();
-        if (typeof d.value === 'number') applyTotal(d.value, false);
+        if (typeof d.value === 'number') applyTotal(VOTE_BASE + d.value, false);
       } catch {}
     };
     fetchGlobal();
@@ -297,7 +297,7 @@ function initVoteMosaic() {
         const d = await r.json();
         hasVoted = true;
         localStorage.setItem('vijay_voted_v1', '1');
-        applyTotal(typeof d.value === 'number' ? d.value : voteCount + 1, true);
+        applyTotal(typeof d.value === 'number' ? VOTE_BASE + d.value : voteCount + 1, true);
       } catch {
         btn.disabled = false; btn.textContent = 'VOTE';
         hintEl.textContent = 'Network issue — please tap VOTE again.';
