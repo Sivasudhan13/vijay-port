@@ -2,7 +2,7 @@
 @font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 
 :root {
-  --canvas: #F1F2F0; --ink: #15161F; --soft: #4B4D5C; --blue: #1C2FD0; --yellow: #FFC20E; --white: #FBFBF7;
+  --canvas: #F1F2F0; --ink: #15161F; --soft: #4B4D5C; --blue: #D6121C; --yellow: #FFC20E; --white: #FBFBF7;
   --edge: clamp(20px, 3.6vw, 60px);
   --display: 'Dela Gothic One', 'Arial Black', sans-serif;
 }
@@ -29,7 +29,7 @@ section { position: relative; }
 .lead { font-size: clamp(21px, 1.75vw, 28px); line-height: 1.32; font-weight: 500; letter-spacing: -.012em; text-wrap: balance; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .button { display: inline-block; border: 0; cursor: pointer; background: var(--blue); color: #fff; font-weight: 600; font-size: 17px; line-height: 1; padding: 17px 24px; border-radius: 10px; text-decoration: none; transition: background .2s, transform .2s; }
-.button:hover { background: #101A86; } .button:active { transform: scale(.97); }
+.button:hover { background: #9E0A14; } .button:active { transform: scale(.97); }
 .button.sunny { background: var(--yellow); color: var(--ink); } .button.sunny:hover { background: #FFDE45; }
 .link { background: none; border: 0; cursor: pointer; font-weight: 600; font-size: 17px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .link:hover { text-decoration-thickness: 4px; }
@@ -129,4 +129,4 @@ h2 .paint + .paint { margin-top: -.04em; }
 
 /* no WebGL: the same page as plain, readable type */
 .flat .surface, .flat #brushes, .flat .tray, .flat .easel, .flat .play { display: none; } .flat .wash { mask: none; -webkit-mask: none; }
-.flat .paint { color: var(--blue); } .flat .work, .flat .hello { background: #17218F; } .flat .work .paint, .flat .hello .paint { color: #fff; } .flat .piece { background: #fff; } .flat .shot, .flat .portrait { background: center / cover; } .flat .year { color: var(--blue); }
+.flat .paint { color: var(--blue); } .flat .work, .flat .hello { background: #9E0A14; } .flat .work .paint, .flat .hello .paint { color: #fff; } .flat .piece { background: #fff; } .flat .shot, .flat .portrait { background: center / cover; } .flat .year { color: var(--blue); }
