@@ -203,7 +203,7 @@ function voteSection() {
   washes(pg, $$('.wash', el), C.red, { order: 1 });
 }
 let voteOrder = null, voteCount = +(localStorage.getItem('vijay_votes_40k') || 0), paintedCount = 0;
-const VOTE_COLS = 200, VOTE_ROWS = 200, VOTE_TOTAL = VOTE_COLS * VOTE_ROWS, VOTE_BASE = 400;
+const VOTE_COLS = 200, VOTE_ROWS = 200, VOTE_TOTAL = VOTE_COLS * VOTE_ROWS, VOTE_BASE = 1200;
 const VOTE_API = 'https://abacus.jasoncameron.dev';
 const VOTE_NS = 'cm-vijay-anna.vercel.app', VOTE_KEY = 'vijay-40k-votes';
 function initVoteMosaic() {
